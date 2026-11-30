@@ -294,3 +294,9 @@ Communiceer met de eigenaar in het **Nederlands**.
 - Matching: Shopify-variant-ID, anders SKU (alleen als die SKU niet ook bij een ACTIEF Shopify-product hoort: Shopify heeft gearchiveerde Fragra-dubbelingen met dezelfde SKU), anders `SHOP-<id>`. Actieve producten eerst. Bestellingen op extern ordernummer "Shopify #xxxx". Dropshipping: voorraad wordt bij uitlevering automatisch ingeboekt tegen voorkeursinkoopprijs.
 - Eerste update `shopify-update-2026-11-30.json`: #1018 (Momento, betaald, nog niet verzonden) en #1019 (Liquid Gold, uitgeleverd), 9 prijsverlagingen in Shopify sinds 18 nov. Getest op kopie van de op 18 nov opgeleverde database; tweede keer verwerken = 0 wijzigingen.
 - Eigenaar moet de nieuwe dashboardcode downloaden en zijn map `dashboard/data` meenemen (migratie draait automatisch bij start).
+
+## Voorraadsynchronisatie Syncee (30 nov 2026)
+- Eigenaar wil dat Claude de voorraadsync Syncee → Shopify bijhoudt. Claude heeft geen Syncee-toegang (geen connector in register, geen API; site niet bereikbaar vanuit container). Controle dus via Shopify-inventoryLevels.updatedAt.
+- **Bevinding 30 nov: Luxus Aroma-voorraad (LUAR, 58 producten) is sinds 3 okt ±22:30 niet meer door Syncee bijgewerkt** (daarvoor bijna elke nacht ±22:30); latere updates alleen door eigen bestellingen. OrientFragance (OIFRA) synchroniseert nog (18 en 28 nov ±06:15). Eigenaar moet in Syncee de Luxus-koppeling/voorraadsync controleren.
+- Locatie 'Lammerweide 11' (108656886109): 28 actieve samples + 15 grote flessen op 0, niet bijgewerkt sinds 3 sep/3 okt (Syncee werkt deze locatie niet bij).
+- Wekelijkse taak trig_01XuiwtkQe48q1XQLqvqp6qf (ma 07:43 NL) doet nu ook de voorraadcontrole per leverancier. Voorraad alleen zelf zetten (inventorySetQuantities op Syncee-locatie) als de eigenaar een voorraadlijst/feed van de leverancier aanlevert en akkoord geeft.
