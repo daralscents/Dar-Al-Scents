@@ -171,3 +171,27 @@ test('beheerder kan wachtwoord van een gebruiker resetten; oude sessies vervalle
   const k2 = new Client(srv.base);
   assert.equal((await k2.login('kijker@test.nl', 'Nieuw-wachtwoord-456')).status, 303);
 });
+
+test('Shopify-update via scherm: uploaden, voorbeeld zonder wijziging, verwerken', async () => {
+  const SY = require('../src/services/shopifySync');
+  const c = new Client(srv.base); await c.login();
+  const b = { format: SY.FORMAT, version: 1, exportedAt: '2026-11-30T09:00:00Z',
+    products: [{ id: '700', title: 'HTTP Sync EDP', vendor: 'Lattafa', type: 'Eau de Parfum', status: 'ACTIVE', tags: ['LUAR'], variants: [{ id: '7001', title: '100ml', sku: 'SYNC-1', price: '30.00', cost: '18.00' }] }],
+    orders: [{ id: '8001', name: '#3001', createdAt: '2026-11-28T10:00:00Z', test: false, source: 'web', gateway: 'Mollie - iDeal', country: 'NL', customerId: '1', total: '34.95', shipping: '4.95', discountCodes: [], fulfilledAt: '2026-11-29T10:00:00Z',
+      lines: [{ id: 'X1', sku: 'SYNC-1', name: 'HTTP Sync EDP - 100ml', qty: 1, unitPrice: '30.00', variantId: '7001' }], transactions: [{ kind: 'SALE', status: 'SUCCESS', processedAt: '2026-11-28T10:00:00Z', amount: '34.95' }], refunds: [] }] };
+  await c.get('/import');
+  const fd = new FormData(); fd.append('_csrf', c.csrf); fd.append('file', new Blob([JSON.stringify(b)], { type: 'application/json' }), 'shopify-update.json');
+  const up = await c.req('POST', '/import/shopify', { body: fd });
+  assert.equal(up.status, 303, up.text.slice(0, 300));
+  assert.match(up.location, /\/import\/shopify\/\d+$/, up.location);
+  const prev = await c.get(up.location);
+  assert.match(prev.text, /Nieuwe bestellingen/, (prev.text.match(/flash-error[^<]*<[^<]*|role="alert">[^<]*/) || [''])[0]); assert.match(prev.text, /#3001: nieuw, uitgeleverd, betaald/);
+  assert.equal(db.get("SELECT COUNT(*) n FROM sales WHERE external_ref = 'Shopify #3001'").n, 0);
+  const done = await c.post(`${up.location}/verwerken`, {});
+  assert.equal(done.status, 303);
+  assert.equal(db.get("SELECT COUNT(*) n FROM sales WHERE external_ref = 'Shopify #3001'").n, 1);
+  await c.get('/import');
+  const fd2 = new FormData(); fd2.append('_csrf', c.csrf); fd2.append('file', new Blob([JSON.stringify(b)], { type: 'application/json' }), 'shopify-update.json');
+  const again = await c.req('POST', '/import/shopify', { body: fd2 });
+  assert.equal(again.status, 303); assert.match((await c.get(again.location)).text, /al verwerkt/);
+});

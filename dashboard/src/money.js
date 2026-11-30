@@ -171,7 +171,10 @@ function formatDate(iso) {
 }
 function formatDateTime(ts) {
   if (!ts) return '–';
-  const d = new Date(ts.replace(' ', 'T') + 'Z');
+  // SQLite-tijd ("2026-11-30 09:00:00", UTC) of ISO met tijdzone ("2026-11-30T09:00:00Z").
+  const t = String(ts);
+  const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(t) ? t : t.replace(' ', 'T') + 'Z');
+  if (Number.isNaN(d.getTime())) return t;
   return new Intl.DateTimeFormat('nl-NL', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Amsterdam' }).format(d);
 }
 // Marge in basispunten: winst / netto-omzet.

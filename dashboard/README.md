@@ -59,6 +59,18 @@ De demo heeft een eigen database in `demo-data/` en toont bovenaan een balk “D
 | **Importeren** | CSV voor producten (incl. beginvoorraad), leveranciers en verkopen. Stappen: kolommen koppelen, preview met fouten per regel, daarna pas bevestigen. Hetzelfde bestand kan niet twee keer worden verwerkt; bestaande SKU’s, leveranciers en ordernummers worden overgeslagen. |
 | **Instellingen** | Bedrijfsgegevens, btw-tarieven, standaard minimale voorraad, keuzelijsten (categorieën, kanalen, betaalmethoden), gebruikers, wachtwoord, back-up en auditlog. |
 
+## Wekelijkse Shopify-update
+
+Elke week krijg je een bestand `shopify-update-JJJJ-MM-DD.json`. Upload het via **Instellingen → Importeren → Shopify-update**. Je ziet eerst een voorbeeld; pas na **Update verwerken** wordt er iets opgeslagen.
+
+Wat de update doet:
+- Nieuwe bestellingen toevoegen (herkend aan "Shopify #1234", dus nooit dubbel), met betaling. Verzonden bestellingen worden uitgeleverd.
+- Bestellingen die later verzonden, geannuleerd of terugbetaald zijn bijwerken. Wat niet eenduidig is, staat onder "Controleren".
+- Nieuwe producten en varianten toevoegen, verkoopprijzen en inkoopprijzen (Syncee-kostprijs) bijwerken, met prijshistorie.
+- **Dropshipping:** ontbrekende voorraad wordt bij uitlevering automatisch ingeboekt tegen de inkoopprijs. Zo klopt de kostprijs en eindigt de voorraad op 0.
+
+Eigen invoer (uitgaven, handmatige verkopen, notities) blijft altijd ongewijzigd. Hetzelfde bestand twee keer uploaden wordt geweigerd. Werkwijze voor het maken van het bestand: `docs/shopify-export.md`.
+
 ## Definities (zoals de app rekent)
 
 Alle bedragen worden opgeslagen als **gehele centen**. Er is dus geen afrondingsdrift door kommagetallen.
@@ -148,7 +160,7 @@ De integriteit van de kopie wordt gecontroleerd. Dezelfde actie staat onder *Ins
 ## Tests
 
 ```bash
-npm test               # 23 automatische tests (rekenregels, voorraad, inkoop, verkoop, KPI's, HTTP, beveiliging, import)
+npm test               # 32 automatische tests (rekenregels, voorraad, inkoop, verkoop, KPI's, HTTP, beveiliging, import)
 npm run test:browser   # 15 browserstappen in Chromium (Playwright), desktop en mobiel
 SCREENSHOTS=schermen npm run test:browser   # idem, met schermafbeeldingen
 ```

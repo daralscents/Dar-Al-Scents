@@ -76,3 +76,9 @@ test('formulierparser behoudt regel-id’s als sleutel en negeert prototype-sleu
   assert.equal(b.name, 'Jan & Co');
   assert.equal({}.x, undefined);
 });
+
+test('datum/tijd-opmaak accepteert databasetijd en ISO-tijd met zone', () => {
+  assert.match(M.formatDateTime('2026-11-30 09:00:00'), /30-11-2026.*10:00/);
+  assert.match(M.formatDateTime('2026-11-30T09:00:00Z'), /30-11-2026.*10:00/);
+  assert.equal(M.formatDateTime('onzin'), 'onzin');
+});
