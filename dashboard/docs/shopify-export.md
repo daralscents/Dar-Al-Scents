@@ -20,6 +20,8 @@ Het dashboard voegt alleen toe/werkt bij (idempotent); eigen invoer blijft ongew
    ```
 3. Sla elk antwoord ongewijzigd op als JSON-bestand (groot antwoord staat al in een tool-results-bestand; een klein antwoord zelf wegschrijven).
 4. `node scripts/shopify-bundle.js shopify-update-JJJJ-MM-DD.json products-1.json products-2.json orders.json`
-5. Controleer op een kopie van de laatst opgeleverde database (of een lege + vorige updates) met
+5. Controleer op een lege database waarin eerst alle eerdere updates uit `dashboard/updates/` zijn verwerkt, met
    `SY.apply(db, bundle, user, { dryRun: true })`: geen onverwachte nieuwe producten/archiveringen.
+   Bewaar het nieuwe bestand daarna in `dashboard/updates/` (bevat geen namen of e-mailadressen), zodat de
+   volgende controle een basis heeft (de werkmap van een sessie wordt opgeruimd).
 6. Stuur het bestand naar de eigenaar met een korte samenvatting (nieuwe bestellingen, prijswijzigingen, waarschuwingen).
