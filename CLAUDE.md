@@ -328,3 +328,12 @@ Communiceer met de eigenaar in het **Nederlands**.
 - 24 handmatige collecties opnieuw gesorteerd (regel van 2 nov: grote fles op voorraad → bekendheid → voorraad; dan alleen sample; dan uitverkocht; dan concept/gearchiveerd; Samplepakket op samplevoorraad). Niet aangeraakt: giftset, sprays, bundels.
 - **Yara Elixir (DRIP, 16630229107037)** weer ACTIVE + gepubliceerd op 6 kanalen (Online Store, POS, Shop, Inbox, Headless, TikTok). Stond sinds 14 okt op concept (door Claude Connector in ander gesprek, waarschijnlijk wegens 0 voorraad); heeft sinds 29 nov 2 op voorraad. Enige Yara Elixir met voorraad + leverancier; LUAR-versie (16473997050205, betere marge) gearchiveerd met 0 voorraad. Regel eigenaar: bij dubbele producten de versie met leverancier/voorraad en hoogste marge laten staan. Marge DRIP ±€3,45 vóór DRIP-verzendkosten (€7 NL).
 - Bekendheidsscore Yara Elixir = 8.
+
+## Verzending tijdelijk €9,95 / gratis vanaf €75 (17 dec 2026)
+- Aanleiding: Luxus Aroma rekent **tot januari €12,89 verzending per zending** (was €4,50). Eigenaar wilde eerst prijzen verhogen; berekening (`prijzen/luxus-minimale-marge-2026-12-17.csv`): voor dezelfde marge +€10,50 per stuk, voor minimale marge +€5–10 per fles. Eigenaar: "doe wat jij denkt beste is" → **productprijzen NIET aangepast**, verzending verhoogd (kost per bestelling, niet per product).
+- Algemeen profiel: NL, BE, DE en EU-zone **€9,95** (waren €4,95 / €4,95 / €4,95 / €6,95). International (€19,95) ongewijzigd.
+- Gratis-verzendkortingen naar **€75**: NL (2306575794525), BE (2306181759325), DE/overige EU/CH (2247121305949); titels aangepast.
+- Gecontroleerd met draftOrderCalculate: NL en BE 1 fles → €9,95; 3 flessen €83,85 → verzending €0.
+- Live Kerst-thema (211058950493) aangepast + gepubliceerd: aankondigingsbalk, collectiebanner, hero-showcase, winkelmand (drempel 7500; let op: `das_xb >= 6000` in cart-drawer is de kerst-gratis-sample-drempel, NIET verzending), `maison-t` trust_free, homepage hero-meta + service-tekst, homepage-SEO-omschrijving, chat-assistent (footer-group), productpagina-verzendtab. DE/FR/EN-vertalingen geregistreerd.
+- Marge bij €9,95/€75: losse fles ±€0 (minimaal), samples +€4,75, orders €75–95 ±−€2,44 tot +€0,77.
+- **Terugzetten zodra Luxus weer €4,50 rekent (januari)**: tarieven €4,95 (NL/BE/DE) en €6,95 (EU), kortingen NL €50 / BE+DE+EU+CH €60, en dezelfde themateksten + vertalingen terug. Beleid (verzendbeleid) noemt dit niet; eigenaar plakt nog steeds zelf.
