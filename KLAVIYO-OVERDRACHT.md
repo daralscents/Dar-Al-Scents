@@ -15,3 +15,9 @@ De eigenaar heeft akkoord gegeven op klaarzetten + versturen. Omdat 18 december 
 
 ## Overig open
 - DNS-records voor send.daralscents.nl (sending domain 3493279) staan er nog niet in.
+
+## Update 21 december 2026
+- Kerstcampagne "Kerst 1" is op 17 dec 18:00 verstuurd: 10 ontvangers, 3 opens, 0 kliks/conversies.
+- Levertijdenmail: template WLR7mB aangepast (deadline 18 dec vervangen door "Nu nog bestellen? … levering vóór kerst niet meer garanderen").
+- Segment S8dQpe "Kerst 2026 – besteld, checkout of ingeschreven" (16 profielen bij aanmaak).
+- Campagne 01MAC4BZ37F0E3ADPYJNPCGANW "Kerst 2026 – Update levertijden" ingepland op 21 dec 18:00 (NL), smart sending uit.
