@@ -18,7 +18,7 @@ Het dashboard voegt alleen toe/werkt bij (idempotent); eigen invoer blijft ongew
      refunds{ createdAt totalRefundedSet{shopMoney{amount}} refundLineItems(first:20){ nodes{ quantity restockType lineItem{id} } } }
      transactions{ kind status processedAt amountSet{shopMoney{amount}} } } } }
    ```
-3. Sla elk antwoord ongewijzigd op als JSON-bestand (groot antwoord staat al in een tool-results-bestand; een klein antwoord zelf wegschrijven).
+3. Sla elk antwoord ongewijzigd op als JSON-bestand (groot antwoord staat al in een tool-results-bestand). Is een antwoord te klein om in een bestand te landen, voeg dan een extra alias toe (bijv. `padding: products(first:60){ nodes{ descriptionHtml } }`) en haal die er daarna met `jq 'del(.data.padding)'` weer af. Let op: `descriptionHtml` in de productquery zelf beperkt de pagina tot 10 producten.
 4. `node scripts/shopify-bundle.js shopify-update-JJJJ-MM-DD.json products-1.json products-2.json orders.json`
 5. Controleer op een lege database waarin eerst alle eerdere updates uit `dashboard/updates/` zijn verwerkt, met
    `SY.apply(db, bundle, user, { dryRun: true })`: geen onverwachte nieuwe producten/archiveringen.

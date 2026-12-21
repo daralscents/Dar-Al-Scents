@@ -221,8 +221,50 @@ function createOrder(db, o, ref, user, r, L) {
 
 const refundKey = (o, f) => `refund:${o.id || o.name}:${f.createdAt}`;
 
+const cancelledLineIds = o => new Set((o.refunds || []).flatMap(f => (f.lines || []).filter(x => x.restockType === 'CANCEL').map(x => String(x.lineItemId))));
+
+// Bestelling achteraf gewijzigd in Shopify (regel toegevoegd): nieuwe regels toevoegen zolang de verkoop
+// nog niet is uitgeleverd, plus de extra betaling. Daarna kan dat niet meer (uitgeleverd = vergrendeld).
+function addNewLines(db, o, sale, user, r) {
+  const cancel = cancelledLineIds(o);
+  const cur = db.all('SELECT * FROM sale_lines WHERE sale_id = ? ORDER BY id', [sale.id]);
+  const known = new Set(cur.map(l => l.shopify_line_id).filter(Boolean));
+  if (!known.size) return; // oude verkoop zonder Shopify-regelkoppeling: niet raden
+  const added = (o.lines || []).filter(l => l.qty > 0 && !cancel.has(String(l.id)) && !known.has(String(l.id)));
+  if (!added.length) return;
+  if (sale.fulfillment_status !== 'unfulfilled') {
+    r.warnings.push(`${o.name}: in Shopify toegevoegde regel(s) (${added.map(l => l.name).join(', ')}) niet verwerkt, want de verkoop is al uitgeleverd; voeg ze handmatig toe.`);
+    return;
+  }
+  const pct = bp => String(bp / 100);
+  const input = {
+    sale_date: sale.sale_date, external_ref: sale.external_ref, channel_id: sale.channel_id, payment_method_id: sale.payment_method_id,
+    campaign_id: sale.campaign_id || '', marketing_source: sale.marketing_source || '', customer_ref: sale.customer_ref || '',
+    new_customer: sale.new_customer == null ? '' : String(sale.new_customer),
+    shipping: sale.shipping_gross_cents ? eur(sale.shipping_gross_cents) : '', shipping_vat: pct(sale.shipping_vat_bp),
+    notes: [sale.notes, 'Na de bestelling in Shopify aangevuld met extra regel(s).'].filter(Boolean).join(' '),
+    lines: [
+      ...cur.map(l => ({ variant_id: String(l.variant_id), qty: String(l.qty), unit_price: eur(l.unit_price_incl_cents), vat: pct(l.vat_rate_bp), discount: l.discount_cents ? eur(l.discount_cents) : '' })),
+      ...added.map(l => ({ variant_id: String(lineVariant(db, l, user, r)), qty: String(l.qty), unit_price: eur(cents(l.unitPrice)), vat: '21', discount: '' })),
+    ],
+  };
+  S.updateSale(db, sale.id, input, user);
+  const ids = [...cur.map(l => l.shopify_line_id), ...added.map(l => String(l.id))];
+  db.all('SELECT id FROM sale_lines WHERE sale_id = ? ORDER BY id', [sale.id]).forEach((row, i) => { if (ids[i]) db.run('UPDATE sale_lines SET shopify_line_id = ? WHERE id = ?', [ids[i], row.id]); });
+  const payments = successful(o, 'SALE').concat(successful(o, 'CAPTURE'));
+  const paidIn = payments.reduce((a, t) => a + cents(t.amount), 0);
+  const s = S.getSale(db, sale.id);
+  const extra = Math.min(s.outstanding, paidIn - s.received);
+  if (extra > 0) {
+    const last = payments[payments.length - 1];
+    pay.recordPayment(db, { kind: 'sale', ref_id: sale.id, date: amsterdam(last.processedAt || o.createdAt), amount: eur(extra), method_id: sale.payment_method_id, reference: `Shopify ${o.name}`, idem: `shopify-pay-extra-${o.name}-${last.processedAt}` }, user);
+  }
+  r.orders.push(`${o.name}: ${added.length} regel(s) toegevoegd (gewijzigd in Shopify)`);
+}
+
 function updateOrder(db, o, sale, user, r) {
   if (sale.status === 'cancelled') return;
+  addNewLines(db, o, sale, user, r);
   // Verzonden in Shopify, nog niet in het dashboard → uitleveren.
   if (sale.fulfillment_status === 'unfulfilled' && o.fulfilledAt && !o.cancelledAt) {
     const d = amsterdam(o.fulfilledAt);
@@ -249,7 +291,7 @@ function updateOrder(db, o, sale, user, r) {
     let unmatched = false;
     for (const x of f.lines || []) {
       const sl = s.lines.find(l => l.shopify_line_id === String(x.lineItemId));
-      if (sl) qty[sl.id] = (qty[sl.id] || 0) + x.qty; else unmatched = true;
+      if (sl) qty[sl.id] = (qty[sl.id] || 0) + x.qty; else if (x.restockType !== 'CANCEL') unmatched = true; // geannuleerde regel die nooit is geboekt
     }
     const date = amsterdam(f.createdAt);
     try {

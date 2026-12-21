@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { freshDb, admin, U } = require('./helpers');
 const SY = require('../src/services/shopifySync');
+const S = require('../src/services/sales');
 const R = require('../src/services/reports');
 const inv = require('../src/services/inventory');
 
@@ -98,4 +99,24 @@ test('gearchiveerde dubbeling met dezelfde SKU kaapt het actieve product niet', 
   assert.equal(r.variantsNew, 0); assert.equal(r.archived, 0); assert.equal(r.pricesChanged, 0);
   assert.equal(db.get("SELECT shopify_variant_id s FROM variants WHERE sku = 'EAN-1'").s, '1001');
   assert.equal(db.get('SELECT COUNT(*) n FROM products').n, 1);
+});
+
+test('bestelling achteraf gewijzigd in Shopify: extra regel + extra betaling, geannuleerde regel genegeerd', () => {
+  const db = setup();
+  const p2 = product({ id: '200', title: 'Riiffs Test Gold', variants: [{ id: '2001', title: '100ml', sku: 'EAN-2', price: '42.95', cost: '33.99' }] });
+  const base = order({ fulfilledAt: null, total: '35.95', shipping: '0', transactions: [{ kind: 'SALE', status: 'SUCCESS', processedAt: '2026-11-20T10:00:00Z', amount: '35.95' }] });
+  SY.apply(db, bundle([product(), p2], [base]), U);
+  const edited = order({ total: '121.85', shipping: '0', fulfilledAt: '2026-11-23T08:00:00Z',
+    lines: [...base.lines, { id: 'L2', sku: 'EAN-2', name: 'Riiffs Test Gold - 100ml', qty: 1, unitPrice: '42.95', variantId: '2001' }, { id: 'L3', sku: 'EAN-2', name: 'Riiffs Test Gold - 100ml', qty: 1, unitPrice: '42.95', variantId: '2001' }],
+    refunds: [{ createdAt: '2026-11-21T09:00:00Z', amount: '0.0', lines: [{ lineItemId: 'L2', qty: 1, restockType: 'CANCEL' }] }],
+    transactions: [...base.transactions, { kind: 'SALE', status: 'SUCCESS', processedAt: '2026-11-22T12:00:00Z', amount: '42.95' }] });
+  const r = SY.apply(db, bundle([product(), p2], [edited]), U);
+  assert.deepEqual(r.warnings, []);
+  const s = S.getSale(db, db.get("SELECT id FROM sales WHERE external_ref = 'Shopify #2001'").id);
+  assert.equal(s.lines.length, 2);
+  assert.equal(s.totals.total, 3595 + 4295);
+  assert.equal(s.paid, 3595 + 4295);
+  assert.equal(s.fulfillment_status, 'fulfilled');
+  const again = SY.apply(db, bundle([product(), p2], [edited]), U);
+  assert.equal(again.orders.length, 0);
 });
